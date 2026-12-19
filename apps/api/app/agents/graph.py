@@ -219,6 +219,7 @@ def _call_llm(
     _trace_llm(
         deps, state["run_id"], node, prompt_chars, started,
         prompt_tokens=prompt, completion_tokens=completion, estimated=not reported,
+        model=getattr(llm, "last_model", None),
     )  # fmt: skip
     usage = {
         "llm_calls": used["llm_calls"] + 1,
@@ -240,11 +241,13 @@ def _trace_llm(
     completion_tokens: int = 0,
     estimated: bool = False,
     error: str | None = None,
+    model: str | None = None,
 ) -> None:
+    model = model or deps.settings.llm_model
     with deps.session_factory() as db:
         db.add(
             LlmCall(
-                run_id=run_id, node=node, model=deps.settings.llm_model,
+                run_id=run_id, node=node, model=model,
                 prompt_chars=prompt_chars, prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens, tokens_estimated=estimated,
                 latency_ms=int((time.monotonic() - started) * 1000),

@@ -37,7 +37,7 @@ runs recorded this way.
       ▼
  FastAPI backend (apps/api)                        ← all logic lives here
       ├── PostgreSQL (+ pgvector)                  ← every table, the search index, agent checkpoints
-      ├── LangGraph agent  ──► LLM (Groq)          ← plan / code
+      ├── LangGraph agent  ──► LLM (Gemini → Groq) ← plan / code
       │        │
       │        └──► MCP tool server ──► Docker sandbox   ← runs the repo's tests safely
       └── GitHub (git + REST API)                  ← clone, push branch, open PR
@@ -189,7 +189,7 @@ Hosting: **Vercel** (website) → **Render** (API, Docker) → **Neon** (Postgre
 | `rag/` | chunking, embeddings, index + hybrid search |
 | `mcp/` | MCP server + client |
 | `sandbox/` | Docker runner |
-| `integrations/` | LLM client (Groq, retries, rate limits), git commands, GitHub REST, PR publishing |
+| `integrations/` | LLM client (Gemini/Groq fallback chain, retries, rate limits), git commands, GitHub REST, PR publishing |
 | `evals/` | SWE-bench harness |
 | `../scripts/` | CLIs: `swebench_eval.py`, `rag_eval.py` (Phase 6 eval), `showcase.py` |
 | `../tests/` | 195 tests against a real, separate test database (`devpilot_test`) |
