@@ -36,8 +36,13 @@ CI 8–42%), oracle-file 7/20, oracle-file+RAG 4/20, gold 20/20.
   for runs predating usage tracking (showcase run #7); evals score tiles.
 - Gotchas: no Prettier config — use `npx prettier --print-width 100` on touched files only. `psql` isn't
   installed; use SQLAlchemy for scratch DBs. `pkill -f` matching your own shell's command line kills it.
-- Owner TODO: verify a domain in Resend, set `EMAIL_FROM`, `RESEND_API_KEY`, `FRONTEND_URL`,
-  `FORWARDED_ALLOW_IPS=*`, `GOOGLE_CLIENT_ID` on Render; create the OAuth client (origins: Vercel URL + localhost:3000).
+- **Live (2026-12-19)**: PR #2 merged; PR #3 fixed the task page flashing "No runs yet" while runs load.
+  Google Cloud project **`devpilot-518208`** (the `rapid-outrider-518208-r1` "DevPilot" is an empty
+  duplicate). OAuth Web client "DevPilot web", origins: Vercel URL, `http://localhost:3000`, `http://localhost`.
+  Render has `FRONTEND_URL` and `GOOGLE_CLIENT_ID` set. Consent-screen publishing needs a homepage +
+  privacy URL → `/privacy` page added.
+- Owner TODO: email to anyone needs a verified domain in Resend (none owned yet), then `EMAIL_FROM`,
+  `RESEND_API_KEY` on Render.
 
 ## 🆕 Password reset + UI/UX pass (2026-11-22, approved addition)
 - Design + reasoning: [docs/password-reset.md](docs/password-reset.md). Code: `app/services/password_reset.py`,
