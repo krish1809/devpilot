@@ -80,9 +80,12 @@ export default function TaskDetailPage() {
     setLoadError(null);
     setNotFound(false);
     try {
-      setTask(await api.getTask(taskId));
-      const list = await loadRuns();
-      if (list.length > 0) setRun(await api.getRun(list[0].id));
+      // Load everything before showing the task, so a slow API never flashes
+      // "No runs yet" for a task that has runs (the skeleton shows meanwhile).
+      const [loadedTask, list] = await Promise.all([api.getTask(taskId), loadRuns()]);
+      const latest = list.length > 0 ? await api.getRun(list[0].id) : null;
+      setRun(latest);
+      setTask(loadedTask);
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) setNotFound(true);
       else setLoadError(errMsg(err, "Failed to load task"));
