@@ -135,6 +135,9 @@ export function GoogleSignIn({
         <div
           ref={container}
           className={status === "signing-in" ? "invisible w-full" : "flex w-full justify-center"}
+          // Google's iframe is a light document; in the dark theme a mismatched
+          // color-scheme makes Chrome paint an opaque white box behind it.
+          style={{ colorScheme: "light" }}
         />
         {(status === "loading" || status === "signing-in") && (
           <div
