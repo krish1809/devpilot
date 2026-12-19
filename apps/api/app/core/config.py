@@ -72,8 +72,9 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
 
     # Gemini (Google AI Studio), via its OpenAI-compatible endpoint. With
-    # LLM_PROVIDER=fallback the chain is: GEMINI_MODEL on each key →
-    # GEMINI_BACKUP_MODEL on each key → Groq (LLM_MODEL).
+    # LLM_PROVIDER=fallback the chain follows LLM_CHAIN_ORDER: by default Groq
+    # (LLM_MODEL) → GEMINI_MODEL on each key → GEMINI_BACKUP_MODEL on each key.
+    llm_chain_order: str = "groq,gemini"
     gemini_api_keys: str = ""  # comma-separated
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
     gemini_model: str = "gemini-3.8-flash"

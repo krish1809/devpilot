@@ -115,7 +115,8 @@ def _ok(content: str = "ok") -> httpx.Response:
 def _chain_settings(**kw) -> Settings:  # noqa: ANN003
     return Settings(
         llm_provider="fallback", gemini_api_keys="k1, k2", groq_api_key="g",
-        gemini_model="gem-main", gemini_backup_model="gem-lite", llm_model="groq-model", **kw,
+        gemini_model="gem-main", gemini_backup_model="gem-lite", llm_model="groq-model",
+        **{"llm_chain_order": "gemini,groq", **kw},
     )  # fmt: skip
 
 
@@ -176,3 +177,37 @@ def test_api_keys_never_appear_in_errors(monkeypatch: pytest.MonkeyPatch) -> Non
     with pytest.raises(LLMError) as info:
         p.complete([Message("user", "hi")])
     assert "secret-key-123" not in str(info.value) and info.value.status == 401
+
+
+def test_default_order_is_groq_first_then_gemini() -> None:
+    chain = _build_chain(_chain_settings(llm_chain_order="groq,gemini"))
+    assert [(p.name, p.model) for p in chain] == [
+        ("groq", "groq-model"),
+        ("gemini#1", "gem-main"), ("gemini#2", "gem-main"),
+        ("gemini#1", "gem-lite"), ("gemini#2", "gem-lite"),
+    ]  # fmt: skip
+    # Groq waits briefly on a per-minute limit; Gemini fails over; the last waits fully.
+    assert [p._max_rate_limit_retries for p in chain] == [2, 0, 0, 0, 6]
+    assert describe_llm(_chain_settings(llm_chain_order="groq,gemini")) == (
+        "groq-model → gem-main → gem-lite"
+    )
+
+
+def test_groq_daily_quota_fails_over_to_gemini_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    waits: list[float] = []
+
+    def fake_post(url, *, json, headers, **kwargs):  # noqa: ANN001, ANN003, A002
+        if json["model"] == "groq-model":
+            return httpx.Response(429, json={"error": {"message": "tokens per day (TPD)"}})
+        return _ok("gemini answer")
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr("app.integrations.llm.time.sleep", waits.append)
+    llm = FallbackProvider(_build_chain(_chain_settings(llm_chain_order="groq,gemini")))
+    assert llm.complete([Message("user", "hi")]) == "gemini answer"
+    assert llm.last_model == "gem-main" and waits == []  # no waiting on a daily quota
+
+
+def test_unknown_chain_entry_is_rejected() -> None:
+    with pytest.raises(LLMError, match="LLM_CHAIN_ORDER"):
+        _build_chain(_chain_settings(llm_chain_order="groq,openai"))

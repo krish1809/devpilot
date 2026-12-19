@@ -228,28 +228,42 @@ def _gemini_keys(settings) -> list[str]:  # noqa: ANN001
     return [k.strip() for k in settings.gemini_api_keys.split(",") if k.strip()]
 
 
+_GROQ_RATE_LIMIT_RETRIES = 2  # Groq's per-minute limit clears in seconds: worth a short wait
+
+
 def _build_chain(settings) -> list[OpenAICompatibleProvider]:  # noqa: ANN001
-    """Gemini (each key, primary model) → Gemini (each key, backup model) → Groq.
-    Every provider but the last fails over on a rate limit instead of waiting."""
-    specs: list[tuple[str, str, str, str, int]] = []
+    """Providers in LLM_CHAIN_ORDER (default "groq,gemini"): Groq (LLM_MODEL), and
+    Gemini as GEMINI_MODEL on each key, then GEMINI_BACKUP_MODEL on each key.
+
+    A daily quota always fails over at once. On a per-minute limit, Groq waits
+    briefly (its window clears in seconds, faster than a Gemini call), Gemini
+    fails over at once, and the last provider waits as long as the API asks.
+    """
+    groups: dict[str, list[tuple[str, str, str, str, int]]] = {"groq": [], "gemini": []}
+    if settings.groq_api_key:
+        groups["groq"].append(("groq", settings.groq_api_key, settings.llm_model,
+                               settings.groq_base_url, settings.llm_timeout_seconds))  # fmt: skip
     keys = _gemini_keys(settings)
     for model in [settings.gemini_model, settings.gemini_backup_model]:
         for n, key in enumerate(keys, start=1):
             if model:
-                specs.append((f"gemini#{n}", key, model, settings.gemini_base_url,
-                              settings.gemini_timeout_seconds))  # fmt: skip
-    if settings.groq_api_key:
-        specs.append(("groq", settings.groq_api_key, settings.llm_model, settings.groq_base_url,
-                      settings.llm_timeout_seconds))  # fmt: skip
+                groups["gemini"].append((f"gemini#{n}", key, model, settings.gemini_base_url,
+                                         settings.gemini_timeout_seconds))  # fmt: skip
+    order = [g.strip().lower() for g in settings.llm_chain_order.split(",") if g.strip()]
+    unknown = [g for g in order if g not in groups]
+    if unknown:
+        raise LLMError(f"Unknown provider(s) in LLM_CHAIN_ORDER: {unknown}")
+    specs = [spec for g in dict.fromkeys(order) for spec in groups[g]]
+
+    def retries(i: int, name: str) -> int:
+        if i == len(specs) - 1:
+            return _MAX_RATE_LIMIT_RETRIES
+        return _GROQ_RATE_LIMIT_RETRIES if name == "groq" else 0
+
     return [
         OpenAICompatibleProvider(
-            key,
-            model,
-            url,
-            timeout,
-            name=name,
-            max_rate_limit_retries=_MAX_RATE_LIMIT_RETRIES if i == len(specs) - 1 else 0,
-        )  # fmt: skip
+            key, model, url, timeout, name=name, max_rate_limit_retries=retries(i, name)
+        )
         for i, (name, key, model, url, timeout) in enumerate(specs)
     ]
 

@@ -100,7 +100,7 @@ flowchart LR
   UI["Next.js UI<br/>tasks · runs · approve · benchmarks"] -->|REST + SSE| API["FastAPI"]
   API --> PG[("PostgreSQL + pgvector<br/>tasks · runs · events · traces<br/>LangGraph checkpoints · RAG index")]
   API -->|background run| G["LangGraph agent"]
-  G -->|plan / code| LLM["LLM fallback chain<br/>Gemini → Groq"]
+  G -->|plan / code| LLM["LLM fallback chain<br/>Groq → Gemini"]
   G -->|hybrid search| PG
   G -->|MCP over stdio| MCP["devpilot-tools<br/>MCP server"]
   MCP -->|audited| PG
@@ -138,8 +138,8 @@ flowchart LR
 
 Requirements: Docker, Python 3.11+, Node 20+, Git, a free [Google AI Studio](https://aistudio.google.com)
 (Gemini) and/or [Groq](https://console.groq.com) API key, and, for opening PRs, a GitHub token or
-the authenticated `gh` CLI. With `LLM_PROVIDER=fallback` the agent tries Gemini first and falls
-back to Groq when a key hits its limit.
+the authenticated `gh` CLI. With `LLM_PROVIDER=fallback` the agent tries Groq first and falls
+back to Gemini when a key hits its limit (order: `LLM_CHAIN_ORDER`).
 
 ```bash
 docker compose up -d postgres                 # Postgres 17 + pgvector
