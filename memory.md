@@ -136,6 +136,15 @@ CI 8–42%), oracle-file 7/20, oracle-file+RAG 4/20, gold 20/20.
 - Scoring lessons: harness `patch_successfully_applied=false` can mean the patched file didn't import (we saw IndentationError) → hence the syntax gate; "Image not found" was a transient Docker Hub failure → scorer now retries harness errors (3×) instead of scoring them.
 - ⚠️ Stop the pipeline with systemd (above). For a manually started loop, stop it by **exact PID**: `ps -eo pid,args | grep scripts.swebench_eval` then `kill <pid>`. `pkill -f`/`pgrep -f` patterns match the agent tool's own shell wrapper (`bash -c …`) — they have killed it twice and miscounted processes once; use `systemctl --user show -p MainPID --value devpilot-benchmark`.
 
+- **Failure breakdown (2026-12-19):** `classify_outcome()` in `app/evals/swebench.py` labels every result
+  (resolved / wrong_fix / wrong_file / edit_failed / patch_not_applied / agent_error / infra / pending);
+  summaries add `outcomes`, `attempted`, `attempted_resolve_rate` (infra excluded); Benchmarks page card
+  "Why attempts failed"; report section of the same name. On `lite-s20-seed7`: RAG 4/15 real attempts, oracle
+  7/14 — 5–7 of 20 per config were infra. **Bug found + fixed:** `prepare_checkout` reused an empty cached repo
+  left by a fetch interrupted by a DNS outage → "reference is not a tree" for pylint-7228, sphinx-8801,
+  sympy-21055, sympy-24213; it now fetches into `.partial` and rebuilds caches missing the commit. Those
+  instances (+ the DNS-failed ones) need re-generation to count.
+
 ## ✅ Live run streaming (SSE) — added 2026-10-22
 - `GET /api/v1/runs/{id}/stream` → `app/api/agent.py::stream_run` + `app/services/run_stream.py::run_events`.
   Re-reads the run every 1 s (`db.expire_all()`, then `rollback()` to free the connection), emits `run` (full

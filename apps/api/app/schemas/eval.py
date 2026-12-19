@@ -11,6 +11,11 @@ class ConfigSummary(BaseModel):
     resolve_rate: float | None
     ci95: list[float] | None
     infra_failures: list[str]
+    # Count per outcome (see app.evals.swebench.OUTCOMES), and the resolve rate
+    # over attempts the agent actually got (infrastructure failures excluded).
+    outcomes: dict[str, int]
+    attempted: int
+    attempted_resolve_rate: float | None
     with_patch: int
     localized: int
     avg_tokens: float
@@ -37,6 +42,7 @@ class EvalResultResponse(BaseModel):
     completion_tokens: int
     seconds: float
     patch: str | None
+    outcome: str
 
 
 class EvalRunSummary(BaseModel):

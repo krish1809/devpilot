@@ -11,7 +11,8 @@ def demo_mode(monkeypatch):  # noqa: ANN001
     monkeypatch.setattr(get_settings(), "demo_mode", True)
 
 
-def test_demo_login_is_hidden_outside_demo_mode(client: TestClient) -> None:
+def test_demo_login_is_hidden_outside_demo_mode(client: TestClient, monkeypatch) -> None:  # noqa: ANN001
+    monkeypatch.setattr(get_settings(), "google_client_id", "")  # independent of a local .env
     assert client.get("/api/v1/config").json() == {
         "demo_mode": False,
         "registration_open": True,

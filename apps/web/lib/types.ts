@@ -234,6 +234,16 @@ export interface TaskFromIssueInput {
 }
 
 // --- Benchmarks (Phase 7) ---
+export type EvalOutcome =
+  | "resolved"
+  | "wrong_fix"
+  | "wrong_file"
+  | "edit_failed"
+  | "patch_not_applied"
+  | "agent_error"
+  | "infra"
+  | "pending";
+
 export interface EvalConfigSummary {
   config: string;
   generated: number;
@@ -242,6 +252,9 @@ export interface EvalConfigSummary {
   resolve_rate: number | null;
   ci95: [number, number] | null;
   infra_failures: string[];
+  outcomes: Partial<Record<EvalOutcome, number>>;
+  attempted: number;
+  attempted_resolve_rate: number | null;
   with_patch: number;
   localized: number;
   avg_tokens: number;
@@ -266,6 +279,7 @@ export interface EvalResult {
   completion_tokens: number;
   seconds: number;
   patch: string | null;
+  outcome: EvalOutcome;
 }
 
 export interface EvalRunSummary {
