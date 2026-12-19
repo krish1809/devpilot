@@ -140,8 +140,12 @@ def test_eval_endpoints(client: TestClient, db_session: Session, auth_headers: d
     assert summary["config"] == "rag" and summary["resolved"] == 1 and summary["scored"] == 2
     assert summary["resolve_rate"] == 0.5
 
+    assert summary["outcomes"]["resolved"] == 1 and summary["outcomes"]["wrong_file"] == 1
+    assert summary["attempted"] == 2 and summary["attempted_resolve_rate"] == 0.5
+
     detail = client.get(f"/api/v1/evals/{run.id}", headers=auth_headers).json()
     assert len(detail["results"]) == 2 and detail["settings"] == {"seed": 3}
+    assert [r["outcome"] for r in detail["results"]] == ["resolved", "wrong_file"]
     assert client.get("/api/v1/evals/999", headers=auth_headers).status_code == 404
 
 
@@ -350,3 +354,81 @@ def test_import_scores_applies_ci_verdicts(db_session: Session) -> None:
     assert rows[("a__a-1", "rag")].score_detail["scored_by"] == "github-actions run 7"
     assert rows[("a__a-1", "oracle-file")].resolved is True  # harness error didn't overwrite it
     assert rows[("b__b-2", "rag")].resolved is None
+
+
+def _result(**kw) -> EvalResult:  # noqa: ANN003
+    base = dict(instance_id="a__a-1", repo="a/a", config="rag", status="validated",
+                patch=PATCH, localized=True, resolved=False, score_detail={"patch_applied": True},
+                error=None, llm_calls=0, prompt_tokens=0, completion_tokens=0,
+                seconds=0.0)  # fmt: skip
+    return EvalResult(**{**base, **kw})
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        ({"resolved": True}, "resolved"),
+        ({}, "wrong_fix"),
+        ({"localized": False}, "wrong_file"),
+        ({"patch": None, "status": "error", "error": "No applicable edit after 3 attempt(s): x"},
+         "edit_failed"),
+        ({"patch": None, "status": "review_failed"}, "agent_error"),
+        ({"score_detail": {"patch_applied": False}}, "patch_not_applied"),
+        ({"resolved": None, "score_detail": None}, "pending"),
+        ({"score_detail": {"infra_failure": "network_unreachable"}}, "infra"),
+        # The network or a broken checkout stops the run before the agent works:
+        # infra wins even when no file was localized.
+        ({"patch": None, "localized": False,
+          "error": "`git checkout --quiet abc --` failed: fatal: reference is not a tree: abc"},
+         "infra"),
+        ({"patch": None, "error": "LLM request failed after 3 attempts: [Errno -3] "
+          "Temporary failure in name resolution"}, "infra"),
+    ],
+)  # fmt: skip
+def test_classify_outcome(fields: dict, expected: str) -> None:
+    assert sb.classify_outcome(_result(**fields)) == expected
+
+
+def test_summary_excludes_infra_failures_from_the_attempted_rate() -> None:
+    rows = [
+        _result(resolved=True),
+        _result(instance_id="b__b-2"),
+        _result(instance_id="c__c-3", patch=None, error="reference is not a tree: abc"),
+    ]
+    (summary,) = sb.summarize(rows, ["rag"])
+    assert summary["outcomes"]["resolved"] == 1 and summary["outcomes"]["infra"] == 1
+    assert summary["resolve_rate"] == pytest.approx(1 / 3)
+    assert summary["attempted"] == 2 and summary["attempted_resolve_rate"] == 0.5
+
+
+def test_prepare_checkout_rebuilds_a_cache_left_empty_by_an_interrupted_fetch(
+    tmp_path: Path, monkeypatch
+) -> None:  # noqa: ANN001
+    from app.integrations import git_ops
+
+    upstream = _git_repo(tmp_path, {"calculator.py": "def add(a, b):\n    return a - b\n"})
+    sha = git_ops.head_commit(upstream)
+    monkeypatch.setattr(sb, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(sb, "repo_url", lambda inst: upstream.as_uri())
+    inst = sb.Instance("demo__calc-1", "demo/calc", sha, "issue", PATCH)
+
+    broken = tmp_path / "cache" / "repos" / inst.instance_id
+    broken.mkdir(parents=True)
+    git_ops._run(["git", "init", "-q"], cwd=broken)  # fetch never happened
+
+    repo = sb.prepare_checkout(inst)
+    assert repo == broken and git_ops.head_commit(repo) == sha
+    assert (repo / "calculator.py").exists()
+    assert not repo.with_name(repo.name + ".partial").exists()
+    assert sb.prepare_checkout(inst) == repo  # a good cache is reused as is
+
+
+def test_prepare_checkout_leaves_no_cache_when_the_fetch_fails(tmp_path: Path, monkeypatch) -> None:  # noqa: ANN001
+    from app.integrations import git_ops
+
+    monkeypatch.setattr(sb, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(sb, "repo_url", lambda inst: (tmp_path / "missing").as_uri())
+    inst = sb.Instance("demo__calc-1", "demo/calc", "a" * 40, "issue", PATCH)
+    with pytest.raises(git_ops.GitError):
+        sb.prepare_checkout(inst)
+    assert not (tmp_path / "cache" / "repos" / inst.instance_id).exists()

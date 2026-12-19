@@ -208,16 +208,42 @@ def sample(instances: list[Instance], n: int, seed: int) -> list[Instance]:
     return sorted(picked, key=lambda i: i.instance_id)
 
 
+def repo_url(inst: Instance) -> str:
+    return f"https://github.com/{inst.repo}.git"
+
+
+def _has_commit(repo: Path, commit: str) -> bool:
+    try:
+        git_ops._run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=repo)
+    except git_ops.GitError:
+        return False
+    return True
+
+
 def prepare_checkout(inst: Instance) -> Path:
-    """A local repo containing just the base commit (shallow fetch), cached."""
+    """A local repo containing just the base commit (shallow fetch), cached.
+
+    The fetch happens in a ``.partial`` directory that is renamed into place
+    only once the commit is present, and a cached repo missing the commit is
+    rebuilt: an interrupted fetch (e.g. a DNS outage) used to leave an empty
+    repo that every later attempt reused, failing with "reference is not a tree".
+    """
     repo = CACHE / "repos" / inst.instance_id
     if (repo / ".git").exists():
-        return repo
-    repo.mkdir(parents=True, exist_ok=True)
-    url = f"https://github.com/{inst.repo}.git"
-    git_ops._run(["git", "init", "-q"], cwd=repo)
-    git_ops._run(["git", "fetch", "-q", "--depth", "1", url, inst.base_commit], cwd=repo)
-    git_ops._run(["git", "checkout", "-q", "FETCH_HEAD"], cwd=repo)
+        if _has_commit(repo, inst.base_commit):
+            return repo
+        shutil.rmtree(repo)
+    partial = repo.with_name(repo.name + ".partial")
+    shutil.rmtree(partial, ignore_errors=True)
+    partial.mkdir(parents=True)
+    git_ops._run(["git", "init", "-q"], cwd=partial)
+    git_ops._run(
+        ["git", "fetch", "-q", "--depth", "1", repo_url(inst), inst.base_commit], cwd=partial
+    )
+    git_ops._run(["git", "checkout", "-q", "FETCH_HEAD"], cwd=partial)
+    if not _has_commit(partial, inst.base_commit):
+        raise git_ops.GitError(f"fetched {inst.repo} but {inst.base_commit} is missing")
+    partial.rename(repo)
     return repo
 
 
@@ -549,12 +575,60 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, flo
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
+# Why an attempt ended the way it did, most fundamental cause first. "infra"
+# means the agent never got a fair attempt (network, checkout, model quota or
+# a harness environment failure), so it is excluded from the attempted count.
+OUTCOMES = (
+    "resolved",
+    "wrong_fix",
+    "wrong_file",
+    "edit_failed",
+    "patch_not_applied",
+    "agent_error",
+    "infra",
+    "pending",
+)
+_INFRA_ERRORS = (
+    "name resolution",
+    "reference is not a tree",
+    "could not load embedding model",
+    "llm request failed",
+    "daily",
+    "quota",
+    "git fetch",
+    "connection reset",
+)
+
+
+def classify_outcome(r: EvalResult) -> str:
+    """One of ``OUTCOMES`` for a result, from what was recorded about it."""
+    if r.resolved:
+        return "resolved"
+    detail = r.score_detail or {}
+    error = (r.error or "").lower()
+    if detail.get("infra_failure") or any(marker in error for marker in _INFRA_ERRORS):
+        return "infra"
+    if r.localized is False:
+        return "wrong_file"
+    if not r.patch:
+        return "edit_failed" if "no applicable edit" in error else "agent_error"
+    if r.resolved is None:
+        return "pending"
+    if detail.get("patch_applied") is False:
+        return "patch_not_applied"
+    return "wrong_fix"
+
+
 def summarize(results: list[EvalResult], configs: list[str]) -> list[dict]:
     out = []
     for config in configs:
         rows = [r for r in results if r.config == config]
         scored = [r for r in rows if r.resolved is not None]
         resolved = sum(1 for r in scored if r.resolved)
+        outcomes = dict.fromkeys(OUTCOMES, 0)
+        for r in rows:
+            outcomes[classify_outcome(r)] += 1
+        attempted = sum(1 for r in scored if classify_outcome(r) != "infra")
         infra = [
             r.instance_id
             for r in scored
@@ -571,6 +645,9 @@ def summarize(results: list[EvalResult], configs: list[str]) -> list[dict]:
                 "resolve_rate": resolved / len(scored) if scored else None,
                 "ci95": [lo, hi] if scored else None,
                 "infra_failures": infra,
+                "outcomes": outcomes,
+                "attempted": attempted,
+                "attempted_resolve_rate": resolved / attempted if attempted > 0 else None,
                 "with_patch": sum(1 for r in rows if r.patch),
                 "localized": sum(1 for r in rows if r.localized),
                 "avg_tokens": sum(r.prompt_tokens + r.completion_tokens for r in rows) / n,

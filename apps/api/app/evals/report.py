@@ -23,6 +23,17 @@ CONFIG_LABELS = {
     "gold": "Reference (gold) patch — environment ceiling",
 }
 
+OUTCOME_LABELS = {
+    "resolved": "Resolved",
+    "wrong_fix": "Wrong fix (right file, tests fail)",
+    "wrong_file": "Wrong file (retrieval missed the bug)",
+    "edit_failed": "Edit did not apply to the file",
+    "patch_not_applied": "Patch did not apply in the harness",
+    "agent_error": "Agent stopped without a patch",
+    "infra": "Infrastructure (network, checkout, quota): not a real attempt",
+    "pending": "Not scored yet",
+}
+
 
 def get_eval_run(db: Session, name: str) -> EvalRun | None:
     return db.scalar(select(EvalRun).where(EvalRun.name == name))
@@ -52,6 +63,9 @@ def report_data(run: EvalRun, results: list[EvalResult], summary: list[dict]) ->
             for r in sorted(results, key=lambda r: (r.instance_id, r.config))
         ],
     }  # fmt: skip
+    outcome = {(r.instance_id, r.config): sb.classify_outcome(r) for r in results}
+    for row in data["results"]:
+        row["outcome"] = outcome[(row["instance_id"], row["config"])]
     for row in data["results"]:
         row["error"] = sb.scrub(row["error"])
     return data
@@ -101,6 +115,36 @@ def render_markdown(
             f"| {rate} | {row['with_patch']}/{row['generated']} | "
             f"{row['localized']}/{row['generated']} | {row['avg_llm_calls']:.1f} | "
             f"{row['avg_tokens']:,.0f} | {row['avg_seconds']:.0f}s |"
+        )
+    agent = [row for row in summary if row["config"] != "gold"]
+    if agent:
+        lines += [
+            "",
+            "## Why attempts failed",
+            "",
+            "Each attempt is classified by its most fundamental cause "
+            "(`app.evals.swebench.classify_outcome`). Infrastructure failures never reached "
+            "the agent, so the attempted-only rate excludes them.",
+            "",
+            "| Outcome | " + " | ".join(r["config"] for r in agent) + " |",
+            "|---|" + "---|" * len(agent),
+        ]
+        for key, label in OUTCOME_LABELS.items():
+            counts = [row["outcomes"].get(key, 0) for row in agent]
+            if any(counts):
+                lines.append(f"| {label} | " + " | ".join(str(c) for c in counts) + " |")
+        lines.append(
+            "| **Resolved of real attempts** | "
+            + " | ".join(
+                f"**{r['resolved']}/{r['attempted']}**"
+                + (
+                    f" ({r['attempted_resolve_rate']:.0%})"
+                    if r["attempted_resolve_rate"] is not None
+                    else ""
+                )
+                for r in agent
+            )
+            + " |"
         )
     infra = {c["config"]: c["infra_failures"] for c in summary if c["infra_failures"]}
     if infra:

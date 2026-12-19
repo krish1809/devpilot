@@ -11,6 +11,20 @@ The agent never sees the benchmark's tests (standard setting): it gets the issue
 | Oracle file + RAG context | 4/20 | 20% (8%–42%) | 11/20 | 20/20 | 1.6 | 5,748 | 25s |
 | Reference (gold) patch — environment ceiling | 20/20 | 100% (84%–100%) | 20/20 | 20/20 | 0.0 | 0 | 0s |
 
+## Why attempts failed
+
+Each attempt is classified by its most fundamental cause (`app.evals.swebench.classify_outcome`). Infrastructure failures never reached the agent, so the attempted-only rate excludes them.
+
+| Outcome | rag | oracle-file | oracle-file+rag |
+|---|---|---|---|
+| Resolved | 4 | 7 | 4 |
+| Wrong fix (right file, tests fail) | 6 | 4 | 6 |
+| Wrong file (retrieval missed the bug) | 4 | 0 | 0 |
+| Edit did not apply to the file | 1 | 2 | 2 |
+| Patch did not apply in the harness | 0 | 1 | 1 |
+| Infrastructure (network, checkout, quota): not a real attempt | 5 | 6 | 7 |
+| **Resolved of real attempts** | **4/15** (27%) | **7/14** (50%) | **4/13** (31%) |
+
 Scored by: GitHub Actions https://github.com/krish1809/devpilot/actions/runs/39962068350.
 
 | Instance | rag | oracle-file | oracle-file+rag | gold |

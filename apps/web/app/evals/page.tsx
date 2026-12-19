@@ -2,9 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, CircleDashed, FlaskConical, Minus, X, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  CircleDashed,
+  CloudOff,
+  FlaskConical,
+  Minus,
+  X,
+  XCircle,
+} from "lucide-react";
 
 import { DiffView } from "@/components/DiffView";
+import { OutcomeBreakdown, outcomeShort } from "@/components/EvalOutcomes";
 import { ErrorAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -131,6 +140,13 @@ function ResultMark({ r }: { r: EvalResult }) {
         <span className="sr-only">resolved</span>
       </>
     );
+  if (r.outcome === "infra")
+    return (
+      <>
+        <CloudOff className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <span className="sr-only">infrastructure failure, not a real attempt</span>
+      </>
+    );
   if (r.resolved === false)
     return (
       <>
@@ -194,10 +210,18 @@ function RunDetail({ run }: { run: EvalRunDetail }) {
                   style={{ width: `${Math.round(rate * 100)}%` }}
                 />
               </div>
-              {gold && (
+              {gold ? (
                 <p className="mt-2 text-[11px] text-muted-foreground">
                   Reference patches: checks the harness itself.
                 </p>
+              ) : (
+                s.attempted < s.scored && (
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    {s.resolved}/{s.attempted} of real attempts
+                    {s.attempted_resolve_rate !== null &&
+                      ` (${pct(s.attempted_resolve_rate)})`} · {s.scored - s.attempted} infra
+                  </p>
+                )
               )}
             </li>
           );
@@ -250,6 +274,7 @@ function RunDetail({ run }: { run: EvalRunDetail }) {
           </table>
         </CardContent>
       </Card>
+      <OutcomeBreakdown summary={run.summary} labels={CONFIG_LABELS} />
       <ResultsMatrix run={run} />
     </>
   );
@@ -306,6 +331,9 @@ function ResultsMatrix({ run }: { run: EvalRunDetail }) {
             <XCircle className="h-3.5 w-3.5 text-destructive-fg" aria-hidden /> not resolved
           </span>
           <span className="inline-flex items-center gap-1">
+            <CloudOff className="h-3.5 w-3.5" aria-hidden /> infrastructure failure
+          </span>
+          <span className="inline-flex items-center gap-1">
             <CircleDashed className="h-3.5 w-3.5" aria-hidden /> not scored yet
           </span>
           <span className="inline-flex items-center gap-1">
@@ -359,7 +387,7 @@ function ResultsMatrix({ run }: { run: EvalRunDetail }) {
                           >
                             <ResultMark r={r} />
                             <span className="hidden text-xs text-muted-foreground sm:inline">
-                              {r.status}
+                              {r.config === "gold" ? r.status : outcomeShort(r.outcome)}
                             </span>
                           </button>
                         ) : (
@@ -383,8 +411,9 @@ function ResultsMatrix({ run }: { run: EvalRunDetail }) {
           >
             <div className="flex items-start justify-between gap-3">
               <p className="min-w-0 break-words">
-                <span className="font-mono font-medium">{open.instance_id}</span> · {open.config} ·
-                edited <span className="font-mono">{open.target_path ?? "—"}</span> (gold{" "}
+                <span className="font-mono font-medium">{open.instance_id}</span> · {open.config} ·{" "}
+                <span className="font-medium">{outcomeShort(open.outcome)}</span> · edited{" "}
+                <span className="font-mono">{open.target_path ?? "—"}</span> (gold{" "}
                 <span className="font-mono">{open.gold_path}</span>) · {open.llm_calls} LLM calls ·{" "}
                 {(open.prompt_tokens + open.completion_tokens).toLocaleString()} tokens
               </p>

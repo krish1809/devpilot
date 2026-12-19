@@ -50,6 +50,18 @@
         0.41602172202575993
       ],
       "infra_failures": [],
+      "outcomes": {
+        "resolved": 4,
+        "wrong_fix": 6,
+        "wrong_file": 4,
+        "edit_failed": 1,
+        "patch_not_applied": 0,
+        "agent_error": 0,
+        "infra": 5,
+        "pending": 0
+      },
+      "attempted": 15,
+      "attempted_resolve_rate": 0.26666666666666666,
       "with_patch": 12,
       "localized": 11,
       "avg_tokens": 5775.7,
@@ -67,6 +79,18 @@
         0.5671494897805354
       ],
       "infra_failures": [],
+      "outcomes": {
+        "resolved": 7,
+        "wrong_fix": 4,
+        "wrong_file": 0,
+        "edit_failed": 2,
+        "patch_not_applied": 1,
+        "agent_error": 0,
+        "infra": 6,
+        "pending": 0
+      },
+      "attempted": 14,
+      "attempted_resolve_rate": 0.5,
       "with_patch": 12,
       "localized": 20,
       "avg_tokens": 4354.3,
@@ -84,6 +108,18 @@
         0.41602172202575993
       ],
       "infra_failures": [],
+      "outcomes": {
+        "resolved": 4,
+        "wrong_fix": 6,
+        "wrong_file": 0,
+        "edit_failed": 2,
+        "patch_not_applied": 1,
+        "agent_error": 0,
+        "infra": 7,
+        "pending": 0
+      },
+      "attempted": 13,
+      "attempted_resolve_rate": 0.3076923076923077,
       "with_patch": 11,
       "localized": 20,
       "avg_tokens": 5747.95,
@@ -101,6 +137,18 @@
         1.0
       ],
       "infra_failures": [],
+      "outcomes": {
+        "resolved": 20,
+        "wrong_fix": 0,
+        "wrong_file": 0,
+        "edit_failed": 0,
+        "patch_not_applied": 0,
+        "agent_error": 0,
+        "infra": 0,
+        "pending": 0
+      },
+      "attempted": 20,
+      "attempted_resolve_rate": 1.0,
       "with_patch": 20,
       "localized": 20,
       "avg_tokens": 0.0,
@@ -121,7 +169,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-11620",
@@ -135,7 +184,8 @@
       "prompt_tokens": 3196,
       "completion_tokens": 1460,
       "seconds": 5.6,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "django__django-11620",
@@ -149,7 +199,8 @@
       "prompt_tokens": 8139,
       "completion_tokens": 4131,
       "seconds": 27.3,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "django__django-11620",
@@ -163,7 +214,8 @@
       "prompt_tokens": 3874,
       "completion_tokens": 1608,
       "seconds": 6.5,
-      "error": null
+      "error": null,
+      "outcome": "wrong_file"
     },
     {
       "instance_id": "django__django-11848",
@@ -177,7 +229,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-11848",
@@ -191,7 +244,8 @@
       "prompt_tokens": 3111,
       "completion_tokens": 1279,
       "seconds": 29.1,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-11848",
@@ -205,7 +259,8 @@
       "prompt_tokens": 5660,
       "completion_tokens": 1536,
       "seconds": 51.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-11848",
@@ -219,7 +274,8 @@
       "prompt_tokens": 4193,
       "completion_tokens": 1252,
       "seconds": 101.3,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12113",
@@ -233,7 +289,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12113",
@@ -247,7 +304,8 @@
       "prompt_tokens": 4504,
       "completion_tokens": 2243,
       "seconds": 58.8,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "django__django-12113",
@@ -261,7 +319,8 @@
       "prompt_tokens": 5994,
       "completion_tokens": 2067,
       "seconds": 49.4,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "django__django-12113",
@@ -275,7 +334,8 @@
       "prompt_tokens": 5283,
       "completion_tokens": 2888,
       "seconds": 104.9,
-      "error": null
+      "error": null,
+      "outcome": "wrong_file"
     },
     {
       "instance_id": "django__django-12453",
@@ -289,7 +349,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12453",
@@ -303,7 +364,8 @@
       "prompt_tokens": 3572,
       "completion_tokens": 856,
       "seconds": 24.3,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12453",
@@ -317,7 +379,8 @@
       "prompt_tokens": 5507,
       "completion_tokens": 997,
       "seconds": 39.8,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12453",
@@ -331,7 +394,8 @@
       "prompt_tokens": 4644,
       "completion_tokens": 575,
       "seconds": 103.3,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12497",
@@ -345,7 +409,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12497",
@@ -359,7 +424,8 @@
       "prompt_tokens": 5830,
       "completion_tokens": 3446,
       "seconds": 67.8,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12497",
@@ -373,7 +439,8 @@
       "prompt_tokens": 10558,
       "completion_tokens": 2674,
       "seconds": 99.0,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'hint=('"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'hint=('",
+      "outcome": "edit_failed"
     },
     {
       "instance_id": "django__django-12497",
@@ -387,7 +454,8 @@
       "prompt_tokens": 9537,
       "completion_tokens": 2571,
       "seconds": 134.1,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'hint = ('"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'hint = ('",
+      "outcome": "wrong_file"
     },
     {
       "instance_id": "django__django-12915",
@@ -401,7 +469,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12915",
@@ -415,7 +484,8 @@
       "prompt_tokens": 2430,
       "completion_tokens": 1404,
       "seconds": 13.1,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-12915",
@@ -429,7 +499,8 @@
       "prompt_tokens": 4379,
       "completion_tokens": 1744,
       "seconds": 45.6,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "django__django-12915",
@@ -443,7 +514,8 @@
       "prompt_tokens": 3479,
       "completion_tokens": 1823,
       "seconds": 99.6,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "django__django-13028",
@@ -457,7 +529,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-13028",
@@ -471,7 +544,8 @@
       "prompt_tokens": 4068,
       "completion_tokens": 1365,
       "seconds": 43.1,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-13028",
@@ -485,7 +559,8 @@
       "prompt_tokens": 6351,
       "completion_tokens": 1345,
       "seconds": 59.9,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-13028",
@@ -499,7 +574,8 @@
       "prompt_tokens": 5286,
       "completion_tokens": 2771,
       "seconds": 57.9,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-13158",
@@ -513,7 +589,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-13158",
@@ -527,7 +604,8 @@
       "prompt_tokens": 8007,
       "completion_tokens": 3522,
       "seconds": 87.7,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'class CombinedQuerySet(QuerySet):'"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'class CombinedQuerySet(QuerySet):'",
+      "outcome": "edit_failed"
     },
     {
       "instance_id": "django__django-13158",
@@ -541,7 +619,8 @@
       "prompt_tokens": 12208,
       "completion_tokens": 4160,
       "seconds": 83.0,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'def __init__(self, *args, **kwargs):'"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'def __init__(self, *args, **kwargs):'",
+      "outcome": "edit_failed"
     },
     {
       "instance_id": "django__django-13158",
@@ -555,7 +634,8 @@
       "prompt_tokens": 10213,
       "completion_tokens": 2936,
       "seconds": 142.0,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'def none(self):'"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'def none(self):'",
+      "outcome": "wrong_file"
     },
     {
       "instance_id": "django__django-14672",
@@ -569,7 +649,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-14672",
@@ -583,7 +664,8 @@
       "prompt_tokens": 4350,
       "completion_tokens": 1157,
       "seconds": 45.7,
-      "error": null
+      "error": null,
+      "outcome": "patch_not_applied"
     },
     {
       "instance_id": "django__django-14672",
@@ -597,7 +679,8 @@
       "prompt_tokens": 6250,
       "completion_tokens": 1249,
       "seconds": 7.7,
-      "error": null
+      "error": null,
+      "outcome": "patch_not_applied"
     },
     {
       "instance_id": "django__django-14672",
@@ -611,7 +694,8 @@
       "prompt_tokens": 10533,
       "completion_tokens": 2391,
       "seconds": 140.9,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'return ('"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'return ('",
+      "outcome": "edit_failed"
     },
     {
       "instance_id": "django__django-16379",
@@ -625,7 +709,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-16379",
@@ -639,7 +724,8 @@
       "prompt_tokens": 3821,
       "completion_tokens": 1814,
       "seconds": 6.4,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-16379",
@@ -653,7 +739,8 @@
       "prompt_tokens": 5650,
       "completion_tokens": 1894,
       "seconds": 7.5,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "django__django-16379",
@@ -667,7 +754,8 @@
       "prompt_tokens": 3991,
       "completion_tokens": 1797,
       "seconds": 7.1,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "matplotlib__matplotlib-23299",
@@ -681,7 +769,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "matplotlib__matplotlib-23299",
@@ -695,7 +784,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 5.8,
-      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution"
+      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution",
+      "outcome": "infra"
     },
     {
       "instance_id": "matplotlib__matplotlib-23299",
@@ -709,7 +799,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 6.4,
-      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution"
+      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution",
+      "outcome": "infra"
     },
     {
       "instance_id": "matplotlib__matplotlib-23299",
@@ -723,7 +814,8 @@
       "prompt_tokens": 5363,
       "completion_tokens": 2468,
       "seconds": 9.7,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "pylint-dev__pylint-7228",
@@ -737,7 +829,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "pylint-dev__pylint-7228",
@@ -751,7 +844,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet d597f252915ddcaaa15ccdfcb35670152cb83587 --` failed: fatal: reference is not a tree: d597f252915ddcaaa15ccdfcb35670152cb83587"
+      "error": "`git checkout --quiet d597f252915ddcaaa15ccdfcb35670152cb83587 --` failed: fatal: reference is not a tree: d597f252915ddcaaa15ccdfcb35670152cb83587",
+      "outcome": "infra"
     },
     {
       "instance_id": "pylint-dev__pylint-7228",
@@ -765,7 +859,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet d597f252915ddcaaa15ccdfcb35670152cb83587 --` failed: fatal: reference is not a tree: d597f252915ddcaaa15ccdfcb35670152cb83587"
+      "error": "`git checkout --quiet d597f252915ddcaaa15ccdfcb35670152cb83587 --` failed: fatal: reference is not a tree: d597f252915ddcaaa15ccdfcb35670152cb83587",
+      "outcome": "infra"
     },
     {
       "instance_id": "pylint-dev__pylint-7228",
@@ -779,7 +874,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet d597f252915ddcaaa15ccdfcb35670152cb83587 --` failed: fatal: reference is not a tree: d597f252915ddcaaa15ccdfcb35670152cb83587"
+      "error": "`git checkout --quiet d597f252915ddcaaa15ccdfcb35670152cb83587 --` failed: fatal: reference is not a tree: d597f252915ddcaaa15ccdfcb35670152cb83587",
+      "outcome": "infra"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-11040",
@@ -793,7 +889,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-11040",
@@ -807,7 +904,8 @@
       "prompt_tokens": 8135,
       "completion_tokens": 3687,
       "seconds": 32.5,
-      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'def kneighbors(self, X=None, n_neighbors=None, return_distance=True):'"
+      "error": "No applicable edit after 3 attempt(s): SEARCH block not found in the file (it must be copied exactly): 'def kneighbors(self, X=None, n_neighbors=None, return_distance=True):'",
+      "outcome": "edit_failed"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-11040",
@@ -821,7 +919,8 @@
       "prompt_tokens": 5764,
       "completion_tokens": 2535,
       "seconds": 8.6,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-11040",
@@ -835,7 +934,8 @@
       "prompt_tokens": 4401,
       "completion_tokens": 1654,
       "seconds": 7.0,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-15535",
@@ -849,7 +949,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-15535",
@@ -863,7 +964,8 @@
       "prompt_tokens": 3311,
       "completion_tokens": 1055,
       "seconds": 5.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-15535",
@@ -877,7 +979,8 @@
       "prompt_tokens": 5396,
       "completion_tokens": 1467,
       "seconds": 6.1,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "scikit-learn__scikit-learn-15535",
@@ -891,7 +994,8 @@
       "prompt_tokens": 4156,
       "completion_tokens": 2089,
       "seconds": 6.9,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8282",
@@ -905,7 +1009,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8282",
@@ -919,7 +1024,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 4.9,
-      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution"
+      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution",
+      "outcome": "infra"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8282",
@@ -933,7 +1039,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.3,
-      "error": "Could not load embedding model 'BAAI/bge-small-en-v1.5': [Errno -3] Temporary failure in name resolution"
+      "error": "Could not load embedding model 'BAAI/bge-small-en-v1.5': [Errno -3] Temporary failure in name resolution",
+      "outcome": "infra"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8282",
@@ -947,7 +1054,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.8,
-      "error": "Could not load embedding model 'BAAI/bge-small-en-v1.5': [Errno -3] Temporary failure in name resolution"
+      "error": "Could not load embedding model 'BAAI/bge-small-en-v1.5': [Errno -3] Temporary failure in name resolution",
+      "outcome": "infra"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8801",
@@ -961,7 +1069,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8801",
@@ -975,7 +1084,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": "`git checkout --quiet 7ca279e33aebb60168d35e6be4ed059f4a68f2c1 --` failed: fatal: reference is not a tree: 7ca279e33aebb60168d35e6be4ed059f4a68f2c1"
+      "error": "`git checkout --quiet 7ca279e33aebb60168d35e6be4ed059f4a68f2c1 --` failed: fatal: reference is not a tree: 7ca279e33aebb60168d35e6be4ed059f4a68f2c1",
+      "outcome": "infra"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8801",
@@ -989,7 +1099,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet 7ca279e33aebb60168d35e6be4ed059f4a68f2c1 --` failed: fatal: reference is not a tree: 7ca279e33aebb60168d35e6be4ed059f4a68f2c1"
+      "error": "`git checkout --quiet 7ca279e33aebb60168d35e6be4ed059f4a68f2c1 --` failed: fatal: reference is not a tree: 7ca279e33aebb60168d35e6be4ed059f4a68f2c1",
+      "outcome": "infra"
     },
     {
       "instance_id": "sphinx-doc__sphinx-8801",
@@ -1003,7 +1114,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet 7ca279e33aebb60168d35e6be4ed059f4a68f2c1 --` failed: fatal: reference is not a tree: 7ca279e33aebb60168d35e6be4ed059f4a68f2c1"
+      "error": "`git checkout --quiet 7ca279e33aebb60168d35e6be4ed059f4a68f2c1 --` failed: fatal: reference is not a tree: 7ca279e33aebb60168d35e6be4ed059f4a68f2c1",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-16988",
@@ -1017,7 +1129,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "sympy__sympy-16988",
@@ -1031,7 +1144,8 @@
       "prompt_tokens": 3275,
       "completion_tokens": 1373,
       "seconds": 5.5,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "sympy__sympy-16988",
@@ -1045,7 +1159,8 @@
       "prompt_tokens": 5938,
       "completion_tokens": 1366,
       "seconds": 6.8,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "sympy__sympy-16988",
@@ -1059,7 +1174,8 @@
       "prompt_tokens": 4755,
       "completion_tokens": 2181,
       "seconds": 8.1,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "sympy__sympy-19487",
@@ -1073,7 +1189,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "sympy__sympy-19487",
@@ -1087,7 +1204,8 @@
       "prompt_tokens": 3212,
       "completion_tokens": 1603,
       "seconds": 6.0,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "sympy__sympy-19487",
@@ -1101,7 +1219,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 6.2,
-      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution"
+      "error": "LLM request failed after 3 attempts: [Errno -3] Temporary failure in name resolution",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-19487",
@@ -1115,7 +1234,8 @@
       "prompt_tokens": 5347,
       "completion_tokens": 1455,
       "seconds": 6.8,
-      "error": null
+      "error": null,
+      "outcome": "wrong_fix"
     },
     {
       "instance_id": "sympy__sympy-21055",
@@ -1129,7 +1249,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "sympy__sympy-21055",
@@ -1143,7 +1264,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet 748ce73479ee2cd5c861431091001cc18943c735 --` failed: fatal: reference is not a tree: 748ce73479ee2cd5c861431091001cc18943c735"
+      "error": "`git checkout --quiet 748ce73479ee2cd5c861431091001cc18943c735 --` failed: fatal: reference is not a tree: 748ce73479ee2cd5c861431091001cc18943c735",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-21055",
@@ -1157,7 +1279,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet 748ce73479ee2cd5c861431091001cc18943c735 --` failed: fatal: reference is not a tree: 748ce73479ee2cd5c861431091001cc18943c735"
+      "error": "`git checkout --quiet 748ce73479ee2cd5c861431091001cc18943c735 --` failed: fatal: reference is not a tree: 748ce73479ee2cd5c861431091001cc18943c735",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-21055",
@@ -1171,7 +1294,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet 748ce73479ee2cd5c861431091001cc18943c735 --` failed: fatal: reference is not a tree: 748ce73479ee2cd5c861431091001cc18943c735"
+      "error": "`git checkout --quiet 748ce73479ee2cd5c861431091001cc18943c735 --` failed: fatal: reference is not a tree: 748ce73479ee2cd5c861431091001cc18943c735",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-24213",
@@ -1185,7 +1309,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.0,
-      "error": null
+      "error": null,
+      "outcome": "resolved"
     },
     {
       "instance_id": "sympy__sympy-24213",
@@ -1199,7 +1324,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet e8c22f6eac7314be8d92590bfff92ced79ee03e2 --` failed: fatal: reference is not a tree: e8c22f6eac7314be8d92590bfff92ced79ee03e2"
+      "error": "`git checkout --quiet e8c22f6eac7314be8d92590bfff92ced79ee03e2 --` failed: fatal: reference is not a tree: e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-24213",
@@ -1213,7 +1339,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet e8c22f6eac7314be8d92590bfff92ced79ee03e2 --` failed: fatal: reference is not a tree: e8c22f6eac7314be8d92590bfff92ced79ee03e2"
+      "error": "`git checkout --quiet e8c22f6eac7314be8d92590bfff92ced79ee03e2 --` failed: fatal: reference is not a tree: e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+      "outcome": "infra"
     },
     {
       "instance_id": "sympy__sympy-24213",
@@ -1227,7 +1354,8 @@
       "prompt_tokens": 0,
       "completion_tokens": 0,
       "seconds": 0.1,
-      "error": "`git checkout --quiet e8c22f6eac7314be8d92590bfff92ced79ee03e2 --` failed: fatal: reference is not a tree: e8c22f6eac7314be8d92590bfff92ced79ee03e2"
+      "error": "`git checkout --quiet e8c22f6eac7314be8d92590bfff92ced79ee03e2 --` failed: fatal: reference is not a tree: e8c22f6eac7314be8d92590bfff92ced79ee03e2",
+      "outcome": "infra"
     }
   ]
 }
