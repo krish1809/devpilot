@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
 
 import { Logo } from "@/components/Logo";
 import { Nav } from "@/components/Nav";
@@ -56,14 +57,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   DevPilot — a human-supervised AI software engineer. Portfolio project.
                 </p>
                 <ThemeToggle className="self-start sm:hidden" />
-                <a
-                  href="https://github.com/krish1809/devpilot"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-foreground"
-                >
-                  Source on GitHub
-                </a>
+                <div className="flex items-center gap-4">
+                  <Link href="/privacy" className="hover:text-foreground">
+                    Privacy
+                  </Link>
+                  <a
+                    href="https://github.com/krish1809/devpilot"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-foreground"
+                  >
+                    Source on GitHub
+                  </a>
+                </div>
               </div>
             </footer>
           </AuthProvider>
