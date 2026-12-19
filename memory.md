@@ -206,3 +206,8 @@ approve → open real PR.
 
 ## Verify-before-trust checklist for agents
 Before acting: read `docs/PLAN.md`, run `git status`, `alembic current`, check this file's date. If a referenced file/flag isn't present, re-inspect — docs may lag.
+
+## LLM provider chain (2026-12-20)
+- (2026-12-20, updated) Order is now `LLM_CHAIN_ORDER=groq,gemini`: Groq `gpt-oss-120b` first (waits ≤2 short per-minute retries; daily quota → immediate failover), then Gemini. Original note: `LLM_PROVIDER=fallback` (in `apps/api/.env`): `gemini-3.8-flash` on each key in `GEMINI_API_KEYS` (two Google AI Studio keys, owner's choice) → `gemini-3.1-flash-lite` on each key → Groq `openai/gpt-oss-120b`. `FallbackProvider` in `app/integrations/llm.py`: non-last providers fail over on 429 instead of waiting; a failing provider cools down (1 h after a daily quota, 60 s rate limit, 30 s errors). Traces record the model that actually answered; runs/evals store the chain label (`describe_llm`).
+- Live check: a full agent run (feature-flags fixture, RAG, MCP sandbox) validated with the correct root-cause fix on gemini-3.8-flash, but free-tier latency is high (plan call ~3 min with a retry, code call ~34 s). `gemini-2.5-*` return 404 for new users; `gemini-3.5-flash` timed out; `gemma-4-31b-it` 503s.
+- Keys live only in the git-ignored `apps/api/.env`; never commit or echo them.

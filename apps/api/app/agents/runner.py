@@ -25,7 +25,7 @@ from app.agents.graph import (
 from app.db.session import SessionLocal
 from app.integrations.git_ops import GitError
 from app.integrations.github_api import GitHubError
-from app.integrations.llm import LLMError
+from app.integrations.llm import LLMError, describe_llm
 from app.mcp.client import stdio_target
 from app.models.agent_run import AgentRun, Approval, RunStatus
 from app.models.task import Task
@@ -68,7 +68,7 @@ def start_run(db: Session, task: Task, deps: AgentDeps, *, use_rag: bool | None 
     run = AgentRun(
         task_id=task.id,
         status=RunStatus.RUNNING,
-        model=deps.settings.llm_model,
+        model=describe_llm(deps.settings),
         use_rag=use_rag,
         target_path=task.target_path or None,
     )

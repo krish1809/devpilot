@@ -100,7 +100,7 @@ flowchart LR
   UI["Next.js UI<br/>tasks · runs · approve · benchmarks"] -->|REST + SSE| API["FastAPI"]
   API --> PG[("PostgreSQL + pgvector<br/>tasks · runs · events · traces<br/>LangGraph checkpoints · RAG index")]
   API -->|background run| G["LangGraph agent"]
-  G -->|plan / code| LLM["LLM provider<br/>(Groq, configurable)"]
+  G -->|plan / code| LLM["LLM fallback chain<br/>Groq → Gemini"]
   G -->|hybrid search| PG
   G -->|MCP over stdio| MCP["devpilot-tools<br/>MCP server"]
   MCP -->|audited| PG
@@ -136,8 +136,10 @@ flowchart LR
 
 ## Run it locally
 
-Requirements: Docker, Python 3.11+, Node 20+, Git, a [Groq](https://console.groq.com) API key
-(free) and, for opening PRs, a GitHub token or the authenticated `gh` CLI.
+Requirements: Docker, Python 3.11+, Node 20+, Git, a free [Google AI Studio](https://aistudio.google.com)
+(Gemini) and/or [Groq](https://console.groq.com) API key, and, for opening PRs, a GitHub token or
+the authenticated `gh` CLI. With `LLM_PROVIDER=fallback` the agent tries Groq first and falls
+back to Gemini when a key hits its limit (order: `LLM_CHAIN_ORDER`).
 
 ```bash
 docker compose up -d postgres                 # Postgres 17 + pgvector
@@ -162,8 +164,9 @@ Public deployment is a read-only showcase (`DEMO_MODE=true`) — see [docs/DEPLO
 
 - **Single-file fixes.** The agent edits exactly one file per run (every SWE-bench Lite reference
   patch does too); multi-file changes are out of scope.
-- **Free-tier model.** Patch quality is bounded by `gpt-oss-120b` on Groq's free tier and its
-  200k tokens/day; stronger models would score higher. The provider is configuration.
+- **Free-tier models.** Patch quality and speed are bounded by free tiers (Gemini Flash via Google
+  AI Studio, `gpt-oss-120b` on Groq, 200k tokens/day); a Gemini call can take 30 s–3 min when the
+  free tier is busy. Stronger paid models would score higher; the provider is configuration.
 - **Runs live in the API process** (background threads), not a separate worker; progress
   streams to the browser over SSE.
 - **The hosted site is a showcase.** Running the agent needs Docker and an LLM key, so it runs

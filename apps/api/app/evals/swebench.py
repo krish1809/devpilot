@@ -49,6 +49,7 @@ from app.evals import harness_io
 from app.evals.harness_io import DATASET, scrub
 from app.integrations import git_ops
 from app.integrations.github_pr import PublishError
+from app.integrations.llm import describe_llm
 from app.models.eval import EvalResult, EvalRun
 from app.models.rag import RepoIndex
 from app.services import agent as agent_service
@@ -278,7 +279,7 @@ def get_or_create_run(
         split="test",
         instance_ids=[i.instance_id for i in instances],
         configs=configs,
-        model=get_settings().llm_model,
+        model=describe_llm(),
         settings=settings,
     )
     db.add(run)
