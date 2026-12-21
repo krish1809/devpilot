@@ -376,6 +376,12 @@ def _result(**kw) -> EvalResult:  # noqa: ANN003
         ({"score_detail": {"patch_applied": False}}, "patch_not_applied"),
         ({"resolved": None, "score_detail": None}, "pending"),
         ({"score_detail": {"infra_failure": "network_unreachable"}}, "infra"),
+        # The patch imported a missing package, but the regression tests ran fine:
+        # the environment works, so the failure is the patch's.
+        ({"score_detail": {"patch_applied": True, "infra_failure": "missing_module",
+          "tests_status": {"PASS_TO_PASS": {"success": 10, "failure": 0}}}}, "wrong_fix"),
+        ({"score_detail": {"patch_applied": True, "infra_failure": "missing_module",
+          "tests_status": {"PASS_TO_PASS": {"success": 0, "failure": 10}}}}, "infra"),
         # The network or a broken checkout stops the run before the agent works:
         # infra wins even when no file was localized.
         ({"patch": None, "localized": False,

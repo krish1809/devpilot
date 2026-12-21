@@ -627,13 +627,33 @@ def is_infra_error(error: str | None) -> bool:
     return _INFRA_ERRORS.search(error) is not None
 
 
+# Reasons the harness itself calls ambiguous: a patch can cause them too, e.g.
+# by importing a package the project doesn't have.
+_AMBIGUOUS_HARNESS_REASONS = {"missing_module", "no_tests_collected", "tests_timed_out"}
+
+
+def harness_infra_failure(detail: dict | None) -> str | None:
+    """The harness's infra reason, unless the environment demonstrably worked.
+
+    An ambiguous reason is the patch's own doing when tests that passed before
+    the patch ran and still pass.
+    """
+    detail = detail or {}
+    reason = detail.get("infra_failure")
+    if reason in _AMBIGUOUS_HARNESS_REASONS:
+        kept = ((detail.get("tests_status") or {}).get("PASS_TO_PASS") or {}).get("success")
+        if kept:
+            return None
+    return reason
+
+
 def classify_outcome(r: EvalResult) -> str:
     """One of ``OUTCOMES`` for a result, from what was recorded about it."""
     if r.resolved:
         return "resolved"
     detail = r.score_detail or {}
     error = (r.error or "").lower()
-    if detail.get("infra_failure") or is_infra_error(r.error):
+    if harness_infra_failure(detail) or is_infra_error(r.error):
         return "infra"
     if r.localized is False:
         return "wrong_file"
@@ -659,7 +679,7 @@ def summarize(results: list[EvalResult], configs: list[str]) -> list[dict]:
         infra = [
             r.instance_id
             for r in scored
-            if not r.resolved and (r.score_detail or {}).get("infra_failure")
+            if not r.resolved and harness_infra_failure(r.score_detail)
         ]
         lo, hi = wilson_interval(resolved, len(scored))
         n = len(rows) or 1
