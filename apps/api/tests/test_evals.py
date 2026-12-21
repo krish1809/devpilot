@@ -383,6 +383,14 @@ def _result(**kw) -> EvalResult:  # noqa: ANN003
          "infra"),
         ({"patch": None, "error": "LLM request failed after 3 attempts: [Errno -3] "
           "Temporary failure in name resolution"}, "infra"),
+        ({"patch": None, "localized": False, "error": "groq returned 503: overloaded"}, "infra"),
+        ({"patch": None, "error": "groq returned 429: Rate limit reached on tokens per day (TPD)"},
+         "infra"),
+        # An oversized prompt is the agent's own failure, not the environment's.
+        ({"patch": None, "error": "groq returned 413: Request too large"}, "agent_error"),
+        # Edit errors quote repository code, which may contain an infra marker.
+        ({"patch": None, "error": "No applicable edit after 3 attempt(s): SEARCH block not found: "
+          "'raise ConnectionError(\"connection reset\")  # quota per day'"}, "edit_failed"),
     ],
 )  # fmt: skip
 def test_classify_outcome(fields: dict, expected: str) -> None:
@@ -432,3 +440,67 @@ def test_prepare_checkout_leaves_no_cache_when_the_fetch_fails(tmp_path: Path, m
     with pytest.raises(git_ops.GitError):
         sb.prepare_checkout(inst)
     assert not (tmp_path / "cache" / "repos" / inst.instance_id).exists()
+
+
+def _unreachable_provider(monkeypatch):  # noqa: ANN001, ANN202
+    """The real client with the network down, so the error text is the real one."""
+    import httpx
+
+    from app.integrations import llm
+
+    def no_network(*args, **kwargs):  # noqa: ANN002, ANN003
+        raise httpx.ConnectError("[Errno -3] Temporary failure in name resolution")
+
+    monkeypatch.setattr(llm.httpx, "post", no_network)
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    return llm.OpenAICompatibleProvider("key", "model", "https://llm.invalid", 1)
+
+
+def test_the_providers_own_network_error_counts_as_infra(monkeypatch) -> None:  # noqa: ANN001
+    from app.integrations.llm import LLMError, Message
+
+    with pytest.raises(LLMError) as exc:
+        _unreachable_provider(monkeypatch).complete([Message("user", "hi")])
+    result = _result(patch=None, localized=False, error=str(exc.value))
+    assert sb.classify_outcome(result) == "infra"
+
+
+def test_infra_failure_stops_generation_and_is_retried_on_resume(
+    tmp_path: Path, db_session: Session, auth_headers: dict, agent_deps: AgentDeps, monkeypatch
+) -> None:
+    from app.services.user import get_user_by_email
+
+    owner = get_user_by_email(db_session, "owner@example.com")
+    inst = _fixture_instance(tmp_path, monkeypatch)
+    run = sb.get_or_create_run(db_session, "infra", [inst], ["oracle-file"], {})
+    rows = db_session.query(EvalResult).filter_by(eval_run_id=run.id)
+
+    with monkeypatch.context() as offline:
+        provider = _unreachable_provider(offline)
+        agent_deps.llm_factory = lambda: provider
+        with pytest.raises(sb.InfraFailure, match="request failed"):
+            sb.generate(db_session, agent_deps, run, [inst], owner.id, log=lambda m: None)
+    assert rows.count() == 0
+
+    agent_deps._llm = None  # resuming is a new process, with a new client
+    agent_deps.llm_factory = lambda: ScriptedLLM("PLAN:\n1. fix", FIX)
+    sb.generate(db_session, agent_deps, run, [inst], owner.id, log=lambda m: None)
+    assert [r.status for r in rows] == ["validated"]
+
+
+def test_a_failed_checkout_stops_generation_without_a_result(
+    db_session: Session, auth_headers: dict, agent_deps: AgentDeps, monkeypatch
+) -> None:
+    from app.integrations import git_ops
+    from app.services.user import get_user_by_email
+
+    def broken(inst):  # noqa: ANN001, ANN202
+        raise git_ops.GitError("`git fetch` failed: Could not resolve host")
+
+    monkeypatch.setattr(sb, "prepare_checkout", broken)
+    owner = get_user_by_email(db_session, "owner@example.com")
+    inst = sb.Instance("demo__calc-1", "demo/calc", "a" * 40, "issue", PATCH)
+    run = sb.get_or_create_run(db_session, "co", [inst], ["rag"], {})
+    with pytest.raises(sb.InfraFailure, match="demo__calc-1"):
+        sb.generate(db_session, agent_deps, run, [inst], owner.id, log=lambda m: None)
+    assert db_session.query(EvalResult).filter_by(eval_run_id=run.id).count() == 0

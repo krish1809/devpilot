@@ -73,7 +73,7 @@ def cmd_generate(args: argparse.Namespace) -> bool:
         except sb.QuotaExhausted:
             print("Stopped: LLM daily token quota reached. Re-run later to resume.")
             return False
-        except sb.LowDisk as exc:
+        except (sb.LowDisk, sb.InfraFailure) as exc:
             print(f"Stopped generating: {exc}")
             return False
         return True
