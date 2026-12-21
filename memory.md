@@ -1,13 +1,14 @@
 # DevPilot — Working Memory
 
-**Last updated:** 2026-11-22
+**Last updated:** 2026-12-21
 **Roadmap authority:** [docs/PLAN.md](docs/PLAN.md) (9 phases). Ignore old phase numbers.
 
 **Current position:** All 9 phases built. Live: **https://devpilot-pied.vercel.app** (Vercel, `apps/web`) →
 API **https://devpilot-api-gr7a.onrender.com** (Render free, DEMO_MODE) → Neon Postgres.
 **Phase 7 headline is published** (the unattended pipeline finished; `devpilot-benchmark` is disabled, marker
 `~/.cache/devpilot/swebench/pipeline-lite-s20-seed7.done`): SWE-bench Lite 20 instances — RAG 4/20 (20%,
-CI 8–42%), oracle-file 7/20, oracle-file+RAG 4/20, gold 20/20.
+CI 8–42%), oracle-file 7/20, oracle-file+RAG 4/20, gold 20/20. **Superseded 2026-12-21** (infra re-run, see
+"Infra re-run" below): oracle-file+RAG is 5/20, the others unchanged; README + live site still show the old numbers.
 **2026-11-22 (approved addition, outside PLAN.md):** forgot/reset password + UI/UX redesign on branch
 `feature/password-reset-and-ui` (PR open, not merged — owner merges after setting Render env vars). Backend
 **271** tests, web **49**; lint/tsc/build green. Dev DB migrated to head `6f598761bda0`.
@@ -144,6 +145,21 @@ CI 8–42%), oracle-file 7/20, oracle-file+RAG 4/20, gold 20/20.
   left by a fetch interrupted by a DNS outage → "reference is not a tree" for pylint-7228, sphinx-8801,
   sympy-21055, sympy-24213; it now fetches into `.partial` and rebuilds caches missing the commit. Those
   instances (+ the DNS-failed ones) need re-generation to count.
+
+- **Infra re-run (2026-12-21, branch `eval/rerun-infra-results`):** the 18 infra rows of `lite-s20-seed7` were deleted
+  (backup: `~/devpilot-backups/eval-tables-2026-12-21-before-infra-rerun.{dump,sql}`, restore-tested) and re-run with
+  `LLM_PROVIDER=groq` in the process env; traces confirm only gpt-oss-120b (52 calls, 208k tokens). Agent prompts,
+  retrieval and edit logic were unchanged since the original run, so the rows are comparable. Result, all 60 real
+  attempts: **RAG 4/20, oracle 7/20, oracle+RAG 5/20** (was 4/15, 7/14, 4/13 of real attempts). RAG failures now:
+  wrong fix 8, wrong file 6, edit failed 2. Re-scoring changed none of the 55 old verdicts.
+  - Harness fixes: `is_infra_error()` matches the provider-neutral error text; `generate()` raises `InfraFailure`
+    instead of storing an infra result (re-run to resume); a harness `missing_module` flag is a wrong fix when the
+    regression tests passed.
+  - Embedding model cache: `EMBEDDING_CACHE_DIR=~/.cache/devpilot/fastembed` (the default is under /tmp and is lost on
+    reboot). `HF_HUB_OFFLINE=1` works with it; the xet download stalled, `HF_HUB_DISABLE_XET=1` fixed it.
+  - `ci-score`/`pipeline` push to `main`. To score on a branch: `export-predictions`, push,
+    `gh workflow run swebench-score.yml --ref <branch> -f predictions=…`, download `swebench-scores`, `import-scores`.
+  - Next: Step 2, diagnose wrong-fix / wrong-file / edit-failed cases and propose a plan (owner approves before coding).
 
 ## ✅ Live run streaming (SSE) — added 2026-10-22
 - `GET /api/v1/runs/{id}/stream` → `app/api/agent.py::stream_run` + `app/services/run_stream.py::run_events`.
