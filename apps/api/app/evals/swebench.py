@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import shutil
 import subprocess
 import time
@@ -160,6 +161,10 @@ _RETRY_PAUSE_SECONDS = 20
 
 class QuotaExhausted(Exception):
     """The LLM provider's daily quota is used up; resume later."""
+
+
+class InfraFailure(Exception):
+    """The attempt was cut short by the environment (network, provider outage)."""
 
 
 @dataclass
@@ -307,14 +312,21 @@ def generate(
     keep_index: bool = False,
     log: Callable[[str], None] = print,
 ) -> None:
-    """Run the agent for every (instance, config) without a stored result."""
+    """Run the agent for every (instance, config) without a stored result.
+
+    An attempt that fails for infrastructure reasons raises instead of being
+    stored: a stored result is final, so it would never be attempted again.
+    """
     done = _existing(db, eval_run.id)
     for inst in instances:
         todo = [c for c in eval_run.configs if (inst.instance_id, c) not in done]
         if not todo:
             continue
         require_free_disk(MIN_FREE_GB_GENERATE, f"checking out {inst.instance_id}")
-        repo = prepare_checkout(inst)
+        try:
+            repo = prepare_checkout(inst)
+        except git_ops.GitError as exc:
+            raise InfraFailure(f"{inst.instance_id}: {exc}") from exc
         for config in todo:
             opts = CONFIGS[config]
             task = agent_service.create_task(
@@ -329,8 +341,10 @@ def generate(
             started = time.monotonic()
             run = runner.run_to_completion(db, task, deps, use_rag=opts["use_rag"])
             error = run.error or ""
-            if "daily rate limit" in error.lower() or "per day" in error.lower():
-                raise QuotaExhausted(error)
+            if is_infra_error(error):
+                if "daily rate limit" in error.lower() or "per day" in error.lower():
+                    raise QuotaExhausted(error)
+                raise InfraFailure(f"{inst.instance_id} [{config}]: {scrub(error)}")
             db.add(
                 EvalResult(
                     eval_run_id=eval_run.id,
@@ -589,16 +603,48 @@ OUTCOMES = (
     "infra",
     "pending",
 )
-_INFRA_ERRORS = (
-    "name resolution",
-    "reference is not a tree",
-    "could not load embedding model",
-    "llm request failed",
-    "daily",
-    "quota",
-    "git fetch",
-    "connection reset",
+_INFRA_ERRORS = re.compile(
+    r"name resolution"
+    r"|reference is not a tree"
+    r"|could not load embedding model"
+    # Provider errors are prefixed with the provider's name ("groq request failed
+    # after 3 attempts", "groq returned 503: …"; "LLM …" in older results). Other
+    # 4xx, such as 413 for an oversized prompt, are the agent's own doing.
+    r"|request failed(?: after \d+ attempts)?:"
+    r"|\breturned (?:401|403|429|5\d\d):"
+    r"|daily rate limit|\bper day\b"
+    r"|git fetch"
+    r"|connection reset",
+    re.IGNORECASE,
 )
+
+
+def is_infra_error(error: str | None) -> bool:
+    """Whether a run's error means the agent never got a fair attempt."""
+    # A failed edit quotes repository code, which can contain any of the markers.
+    if not error or error.lower().startswith("no applicable edit"):
+        return False
+    return _INFRA_ERRORS.search(error) is not None
+
+
+# Reasons the harness itself calls ambiguous: a patch can cause them too, e.g.
+# by importing a package the project doesn't have.
+_AMBIGUOUS_HARNESS_REASONS = {"missing_module", "no_tests_collected", "tests_timed_out"}
+
+
+def harness_infra_failure(detail: dict | None) -> str | None:
+    """The harness's infra reason, unless the environment demonstrably worked.
+
+    An ambiguous reason is the patch's own doing when tests that passed before
+    the patch ran and still pass.
+    """
+    detail = detail or {}
+    reason = detail.get("infra_failure")
+    if reason in _AMBIGUOUS_HARNESS_REASONS:
+        kept = ((detail.get("tests_status") or {}).get("PASS_TO_PASS") or {}).get("success")
+        if kept:
+            return None
+    return reason
 
 
 def classify_outcome(r: EvalResult) -> str:
@@ -607,7 +653,7 @@ def classify_outcome(r: EvalResult) -> str:
         return "resolved"
     detail = r.score_detail or {}
     error = (r.error or "").lower()
-    if detail.get("infra_failure") or any(marker in error for marker in _INFRA_ERRORS):
+    if harness_infra_failure(detail) or is_infra_error(r.error):
         return "infra"
     if r.localized is False:
         return "wrong_file"
@@ -633,7 +679,7 @@ def summarize(results: list[EvalResult], configs: list[str]) -> list[dict]:
         infra = [
             r.instance_id
             for r in scored
-            if not r.resolved and (r.score_detail or {}).get("infra_failure")
+            if not r.resolved and harness_infra_failure(r.score_detail)
         ]
         lo, hi = wilson_interval(resolved, len(scored))
         n = len(rows) or 1
